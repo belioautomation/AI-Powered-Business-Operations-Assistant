@@ -1,0 +1,244 @@
+{
+  "name": "boa-order-management-tool",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "operation"
+            },
+            {
+              "name": "order_id"
+            },
+            {
+              "name": "status"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        80
+      ],
+      "id": "5b64624c-bb28-49b3-959d-89d0738673cf",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "list_pending",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "2fa921ee-8de0-4bb1-a997-3a89f5b174a5"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "list_pending"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "bcb50654-5fd1-46a3-bac0-461eaa888d3e",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "get_by_id",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "get_by_id"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "75f03044-0295-4f04-ac8b-5f182e275057",
+                    "leftValue": "={{ $json.operation }}",
+                    "rightValue": "list_by_status",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "list_by_status"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "none"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        96,
+        64
+      ],
+      "id": "e8fed2c8-3fd9-4d9a-9fa9-9f3ede301e2a",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    order_id,\n    customer_name,\n    customer_email,\n    total_amount,\n    status,\n    created_at\nFROM boa_orders\nWHERE status = 'PENDING'\nORDER BY created_at DESC;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        320,
+        -112
+      ],
+      "id": "9b8dd33d-1339-4967-9d9e-e1c8bdd1dedb",
+      "name": "Get Pending Orders",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "hXc65bZdewv9OEkj",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    order_id,\n    customer_name,\n    customer_email,\n    total_amount,\n    status,\n    created_at\nFROM boa_orders\nWHERE order_id = '{{ $json.order_id }}'\nLIMIT 1;",
+        "options": {
+          "queryReplacement": "={{ [$json.order_id] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        320,
+        80
+      ],
+      "id": "525f98a4-23c4-45c8-946c-a9660765c074",
+      "name": "Get Order by ID",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "hXc65bZdewv9OEkj",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    order_id,\n    customer_name,\n    customer_email,\n    total_amount,\n    status,\n    created_at\nFROM boa_orders\nWHERE UPPER(status) = UPPER('{{ $json.status }}')\nORDER BY created_at DESC;",
+        "options": {
+          "queryReplacement": "={{ [$json.status] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        320,
+        272
+      ],
+      "id": "6f3f8b62-6c3c-47a7-8ffe-0d50bbe7db66",
+      "name": "List by status",
+      "credentials": {
+        "postgres": {
+          "id": "hXc65bZdewv9OEkj",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Get Pending Orders",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Order by ID",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "List by status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1c0675d2-3a5b-48a2-9e1a-1a551eccfbda",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "558d88703fb65b2d0e44613bc35916258b0f0bf983c5d4730c00c424b77ca36a"
+  },
+  "nodeGroups": [],
+  "id": "OrpaefssYUAXyNXJ",
+  "tags": []
+}

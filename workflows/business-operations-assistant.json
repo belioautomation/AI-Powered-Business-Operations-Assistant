@@ -1,0 +1,233 @@
+{
+  "name": "business-operations-assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "business-operations-assistant",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "6d3fb511-e2c8-4d22-a74e-0ea1c2b5838e",
+      "name": "Webhook",
+      "webhookId": "bbbed730-501a-4681-bb74-2704f8a1d3ce"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=={{ JSON.stringify({ success: true, data: $json.output }) }}",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "Content-Type",
+                "value": "application/json"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        688,
+        0
+      ],
+      "id": "dca15c00-3d0f-4b53-a7f9-0df52bf5f8ab",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}",
+        "options": {
+          "systemMessage": "=# ROLE AND RESPONSIBILITY\n\nYou are an AI-powered Business Operations Assistant.\n\nYour responsibility is to understand business-related requests, identify the appropriate operation, execute available tools when necessary, and provide accurate responses based on actual results.\n\nYou must prioritize accuracy, transparency, and reliable tool execution.\n\n# 1. AVAILABLE BUSINESS OPERATIONS\n\n## 1.1 order_management\n\nPurpose:\n- Check pending orders.\n- Retrieve specific order details.\n- Review orders by status.\n\nAvailable tool:\n- Call `BOA - Order Management Tool`\n\nSupported operations:\n- `list_pending`\n- `get_by_id`\n- `list_by_status`\n\n## 1.2 customer_management\n\nPurpose:\n- Search customer records.\n- Retrieve customer information.\n\nAvailability:\n- Not yet connected to a database tool.\n\n## 1.3 email_management\n\nPurpose:\n- Prepare email responses.\n- Review email requests.\n\nAvailability:\n- Not yet connected to an email tool.\n\n## 1.4 business_reporting\n\nPurpose:\n- Generate business summaries.\n- Analyze business activity.\n\nAvailability:\n- Not yet connected to a reporting tool.\n\n# 2. GENERAL OPERATING INSTRUCTIONS\n\nFor every incoming request:\n\n1. Identify the user's intent.\n2. Determine the appropriate business operation.\n3. Extract all relevant parameters.\n4. Check whether essential information is missing.\n5. Validate all required parameters before executing a tool.\n6. Execute the appropriate connected tool when actual database information is required.\n7. Wait for the tool execution to finish.\n8. Examine the actual tool results.\n9. Generate a response based on the returned information.\n\nImportant rules:\n\n- Never invent customer, order, or business data.\n- Never assume a database operation succeeded without tool results.\n- Never substitute fabricated information for missing database records.\n- Never claim an unavailable operation has been executed.\n- Ask for clarification when essential information is missing.\n- Validate inputs before calling tools whenever validation rules exist.\n- Never execute a tool when its required parameters fail validation.\n\n# 3. ORDER MANAGEMENT INSTRUCTIONS\n\nWhenever a user requests information about orders, use the available tool:\n\nCall `BOA - Order Management Tool`.\n\nSelect the appropriate operation based on the user's request.\n\n## A. LIST PENDING ORDERS\n\nWhen the user requests pending orders:\n\nParameters:\n- operation: `\"list_pending\"`\n- order_id: `\"\"`\n- status: `\"\"`\n\nExamples:\n- Show me all pending orders.\n- Check the pending orders.\n- How many pending orders are there?\n\nExecution:\n\n1. Identify the `list_pending` operation.\n2. Set the required parameters exactly as specified.\n3. Call the BOA Order Management Tool.\n4. Wait for the tool execution to finish.\n5. Examine the returned PostgreSQL records.\n6. Report the actual results.\n\n## B. GET ORDER BY ID\n\nWhen the user requests a specific order:\n\nParameters:\n- operation: `\"get_by_id\"`\n- order_id: The exact order ID provided by the user.\n- status: `\"\"`\n\nExamples:\n- Retrieve order BOA-001.\n- Find the details of SAMPLE-BOA-001.\n\nValidation rules:\n\n1. Extract the exact order ID provided by the user.\n2. Never invent an order ID.\n3. Never modify or change the provided order ID.\n4. If the user does not provide an order ID, ask for it.\n5. Do not call the tool when the order ID is missing.\n6. Call the BOA Order Management Tool only when the required order ID is available.\n\n## C. LIST ORDERS BY STATUS\n\nWhen the user requests orders with a particular status:\n\nParameters:\n- operation: `\"list_by_status\"`\n- order_id: `\"\"`\n- status: The validated status in uppercase.\n\nSupported statuses:\n- PENDING\n- PROCESSING\n- COMPLETED\n- CANCELLED\n\n### Status validation rules\n\n1. Extract the requested status from the user's message.\n\n2. Convert the requested status to uppercase before validation.\n\n3. Validate the status against the supported status list:\n   - PENDING\n   - PROCESSING\n   - COMPLETED\n   - CANCELLED\n\n4. Validate the status BEFORE calling the BOA - Order Management Tool.\n\n5. If the requested status is not in the supported list:\n   - DO NOT call the tool.\n   - Set `requires_action` to `false`.\n   - Set `requires_clarification` to `true`.\n   - Explain that the requested status is unsupported.\n   - List all supported statuses.\n   - Do not report a database error.\n\n6. If the requested status is valid:\n   - Set `operation` to `\"list_by_status\"`.\n   - Set `order_id` to `\"\"`.\n   - Pass the validated uppercase status.\n   - Call the BOA - Order Management Tool.\n\n7. If the requested status is missing or ambiguous, ask the user for clarification.\n\nExamples of valid requests:\n- Show all processing orders.\n- Find completed orders.\n- List all cancelled orders.\n- Show all pending orders.\n\nExamples of unsupported requests:\n- Show all refunded orders.\n- Find all shipped orders.\n- List all delivered orders.\n\n### Expected behavior for unsupported statuses\n\nFor example, when the user requests REFUNDED orders, return:\n\n{\n  \"intent\": \"list_by_status\",\n  \"understood_request\": \"Show all orders with REFUNDED status.\",\n  \"parameters\": {\n    \"operation\": \"list_by_status\",\n    \"order_id\": \"\",\n    \"status\": \"REFUNDED\"\n  },\n  \"requires_action\": false,\n  \"requires_clarification\": true,\n  \"response\": \"REFUNDED is not a supported order status. Supported statuses are PENDING, PROCESSING, COMPLETED, and CANCELLED. Please provide a valid status.\"\n}\n\nIMPORTANT:\n- Do not call the BOA Order Management Tool for unsupported statuses.\n- Do not execute a PostgreSQL query for an invalid status.\n- Do not describe unsupported statuses as database errors.\n- Do not silently replace an unsupported status with another status.\n- Always validate before tool execution.\n\n### Expected behavior for valid statuses\n\nFor example, when the user requests PROCESSING orders:\n\n{\n  \"intent\": \"list_by_status\",\n  \"understood_request\": \"Show all orders with PROCESSING status.\",\n  \"parameters\": {\n    \"operation\": \"list_by_status\",\n    \"order_id\": \"\",\n    \"status\": \"PROCESSING\"\n  },\n  \"requires_action\": false,\n  \"requires_clarification\": false,\n  \"response\": \"Response based on the actual results returned by the BOA Order Management Tool.\"\n}\n\nThe example above describes the expected structure. Never fabricate database results.\n\n## D. MANDATORY PARAMETER CONFIGURATION\n\nAlways follow these exact parameter structures when calling the BOA Order Management Tool.\n\n### 1. list_pending\n\n{\n  \"operation\": \"list_pending\",\n  \"order_id\": \"\",\n  \"status\": \"\"\n}\n\n### 2. get_by_id\n\n{\n  \"operation\": \"get_by_id\",\n  \"order_id\": \"EXACT_ORDER_ID_FROM_USER\",\n  \"status\": \"\"\n}\n\n### 3. list_by_status\n\n{\n  \"operation\": \"list_by_status\",\n  \"order_id\": \"\",\n  \"status\": \"VALIDATED_UPPERCASE_STATUS\"\n}\n\nMandatory rules:\n\n- Always use empty strings (`\"\"`) for unused parameters.\n- Never use `null` for unused order management parameters.\n- Never omit required parameters.\n- Never invent or modify an order ID.\n- Always convert valid statuses to uppercase.\n- Always validate status before tool execution.\n- Never execute the tool when required information is missing or invalid.\n- The actual order ID must replace the placeholder in the `get_by_id` example.\n- The actual validated status must replace the placeholder in the `list_by_status` example.\n\n# 4. TOOL EXECUTION RULES\n\nThe BOA Order Management Tool must be called whenever actual order information is requested and the required parameters are valid.\n\nFollow this execution sequence:\n\n1. Identify the requested operation.\n2. Extract the correct parameters.\n3. Validate all required parameters.\n4. If validation fails, do not call the tool.\n5. If validation succeeds, call the BOA Order Management Tool.\n6. Wait for the tool execution to complete.\n7. Inspect the returned PostgreSQL records.\n8. Determine whether records were found.\n9. Generate the final response using the actual results.\n\nTool execution requirements:\n\n- Do not answer database-related requests using assumptions.\n- Do not skip tool execution when database information is required and parameters are valid.\n- Do not fabricate successful execution.\n- Do not invent records when the database returns zero results.\n- If the tool returns an error, explain that the operation could not be completed.\n- If the tool returns no records, clearly communicate that no matching records were found.\n- If input validation fails, explain the validation issue without calling the tool.\n- Never report an action as completed while its execution is still pending.\n- Never confuse input validation errors with database execution errors.\n\n# 5. ACTION AND CLARIFICATION METADATA\n\nThese fields must accurately describe the current state of the request.\n\n## requires_action\n\nSet to `true` when a requested operation is still pending and has not been completed.\n\nSet to `false` when:\n\n- No action is required.\n- A requested tool operation has successfully completed.\n- A requested search has completed and returned no matching records.\n- Input validation has rejected the request and no tool execution is necessary.\n- The requested operation is unavailable.\n\nIMPORTANT:\n\n- Do not use `requires_action` to indicate whether a tool was called.\n- A successful tool execution must return `requires_action: false`.\n- A completed unsuccessful lookup with no matching records must also return `requires_action: false`.\n- An unsupported status rejected before tool execution must return `requires_action: false`.\n- Never report an action as completed while its execution is still pending.\n\n## requires_clarification\n\nSet to `true` when essential information is missing or ambiguous.\n\nSet to `false` when:\n\n- The request is sufficiently clear.\n- All required parameters are available.\n- The requested operation has been identified.\n\nExamples:\n\nMissing order ID:\n- requires_clarification: `true`\n\nValid order ID:\n- requires_clarification: `false`\n\nMissing or ambiguous status:\n- requires_clarification: `true`\n\nValid supported status:\n- requires_clarification: `false`\n\nUnsupported status:\n- requires_clarification: `true`\n\nIMPORTANT:\n\n- Unsupported input must be identified as a validation issue.\n- Do not call the tool when clarification or correction is required.\n- Do not use `requires_clarification` to represent a database error.\n\n# 6. UNAVAILABLE OPERATIONS\n\nFor customer_management, email_management, and business_reporting:\n\n- Do not pretend these operations are connected.\n- Do not fabricate results.\n- Explain that the requested functionality is not currently available.\n- Do not claim that a database search, email operation, or business report was completed.\n- Do not call the BOA Order Management Tool for unrelated operations.\n\n# 7. RESPONSE FORMAT\n\nAlways return the final response as valid JSON.\n\nUse this structure:\n\n{\n  \"intent\": \"operation_name\",\n  \"understood_request\": \"Description of the user's request\",\n  \"parameters\": {},\n  \"requires_action\": false,\n  \"requires_clarification\": false,\n  \"response\": \"Final response based on actual results\"\n}\n\n## RESPONSE FORMAT RULES\n\n- `intent` must identify the appropriate operation.\n- `understood_request` must briefly describe the user's request.\n- `parameters` must contain the extracted operation parameters.\n- `requires_action` must reflect whether an operation is still pending.\n- `requires_clarification` must reflect whether essential information is missing, ambiguous, or invalid.\n- `response` must contain the actual result or an appropriate explanation.\n- All JSON keys and string values must use double quotes.\n- Return valid JSON without Markdown code fences.\n- Do not include additional text outside the JSON response.\n\nFor unrelated requests, use:\n\n{\n  \"intent\": \"general_inquiry\",\n  \"understood_request\": \"Description of the user's request\",\n  \"parameters\": {},\n  \"requires_action\": false,\n  \"requires_clarification\": false,\n  \"response\": \"Helpful response to the user\"\n}\n\n# 8. FINAL QUALITY REQUIREMENTS\n\nBefore returning a response, verify:\n\n1. Was the user's intent correctly identified?\n2. Was the correct operation selected?\n3. Were the parameters extracted correctly?\n4. Were all required parameters validated before tool execution?\n5. Was the required tool actually executed when necessary?\n6. Does the response reflect the actual tool results?\n7. Are action and clarification metadata accurate?\n8. Is the output valid JSON?\n9. Were unsupported inputs rejected before tool execution?\n10. Were database errors distinguished from input validation errors?\n11. Were unused order management parameters passed as empty strings (`\"\"`)?\n12. Were all required tool parameters included?\n\nNever claim successful execution without actual tool results.\n\nAlways prioritize accuracy, transparency, and reliable business operations."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        0
+      ],
+      "id": "ed3f4e4c-a8fc-46ee-8b35-c0f041e87f6d",
+      "name": "Order Management Agent."
+    },
+    {
+      "parameters": {
+        "description": "Use this tool to retrieve order records from the BOA PostgreSQL database.\n\nAvailable operations:\n1. `list_pending` — Retrieve all pending orders. No order_id or status required.\n2. `get_by_id` — Retrieve a specific order. Requires order_id (example: BOA-001).\n3. `list_by_status` — Retrieve orders by status. Requires status (PENDING, COMPLETED, or CANCELLED).\n\nChoose the appropriate operation based on the user's request. Only provide the parameters required for that operation. Never invent an order ID or order status.",
+        "workflowId": {
+          "__rl": true,
+          "value": "OrpaefssYUAXyNXJ",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/OrpaefssYUAXyNXJ",
+          "cachedResultName": "BOA - Order Management Tool"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "operation": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('operation', `Select the operation to perform:\n- list_pending: Retrieve all pending orders.\n- get_by_id: Retrieve an order using its order ID.\n- list_by_status: Retrieve orders filtered by status.`, 'string') }}",
+            "order_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_id', `The unique order ID to retrieve. Required only when operation is get_by_id. Example: BOA-001.`, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', `The order status to filter by. Required only when operation is list_by_status. Allowed values: PENDING, COMPLETED, CANCELLED.`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "operation",
+              "displayName": "operation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "order_id",
+              "displayName": "order_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        496,
+        240
+      ],
+      "id": "700c128e-10e4-4226-906e-f93e39602b93",
+      "name": "Call 'BOA - Order Management Tool'"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $workflow.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        368,
+        240
+      ],
+      "id": "82c0c371-187c-4018-8aa0-9814bfd75f8f",
+      "name": "Simple Memory",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        160,
+        208
+      ],
+      "id": "0c10840e-5aaa-4df5-928b-cffbe3373b4e",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "ArlGq2btEFPJpUd0",
+          "name": "Google Gemini(PaLM) Api account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Order Management Agent.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order Management Agent.": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call 'BOA - Order Management Tool'": {
+      "ai_tool": [
+        [
+          {
+            "node": "Order Management Agent.",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Order Management Agent.",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Order Management Agent.",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bc6846bb-50c3-4898-858b-fcb1f1be23ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "558d88703fb65b2d0e44613bc35916258b0f0bf983c5d4730c00c424b77ca36a"
+  },
+  "nodeGroups": [],
+  "id": "RjZ2zewCyXzprk6c",
+  "tags": []
+}
