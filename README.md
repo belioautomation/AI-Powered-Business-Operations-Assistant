@@ -1,179 +1,89 @@
 # AI-Powered Business Operations Assistant
 
-An AI-powered business operations assistant built with **n8n, Google Gemini, and PostgreSQL**. It uses an AI Agent to interpret natural-language requests, select the appropriate business operation, validate inputs, execute connected workflows, and return structured JSON responses based on actual database results.
+An AI-powered order operations assistant built with **n8n, Google Gemini, and PostgreSQL**. It accepts natural-language requests, identifies the requested order operation, validates the required inputs, retrieves records through a modular workflow, and returns a structured response.
 
-> **Project purpose:** Educational and portfolio project demonstrating AI agents, workflow automation, API integration, database operations, and input validation.
+> **Portfolio project** · AI Agents · Workflow Automation · API Integration · Database Operations
 
-## Overview
+## Project Demo
 
-The assistant allows users to request order information using everyday language instead of manually querying a database.
+**Demo video:** *Coming soon — a recorded walkthrough will be added here.*
 
-Example requests:
+The demonstration will show the assistant receiving a request, interpreting the intent, calling the order-management workflow, retrieving real records from PostgreSQL, and returning the result through the webhook.
 
-- Show me all pending orders.
-- Retrieve order `SAMPLE-BOA-001`.
-- Show all completed orders.
-- Find all cancelled orders.
+<!-- Replace this section with the published demo URL when the video is available. -->
 
-The AI Agent interprets each request, extracts the required parameters, validates them, and calls the order-management workflow when appropriate.
+## What It Does
 
-The system is designed to avoid fabricated records and to distinguish input-validation issues from database execution errors.
+Instead of manually querying a database, a user can send requests such as:
 
-## Features
+- “Show me all pending orders.”
+- “Retrieve order SAMPLE-BOA-001.”
+- “Show all completed orders.”
+- “Find all cancelled orders.”
 
-- **Natural-language requests:** Understands supported business requests through an AI Agent.
-- **Order management:** Retrieves order records from PostgreSQL.
-- **Order lookup:** Searches for a specific order using its exact order ID.
-- **Status filtering:** Retrieves orders by supported status.
-- **Input validation:** Checks required order IDs and validates statuses before tool execution.
-- **Structured responses:** Returns consistent JSON output.
-- **Error handling:** Reports missing information, unsupported input, and tool/database errors appropriately.
-- **Modular workflows:** Separates the main assistant workflow from the order-management sub-workflow.
+The AI Agent interprets the request and calls the order-management tool when the request is supported and the required parameters are valid.
 
-## Technology Stack
+### Key Features
 
-| Technology | Purpose |
-|---|---|
-| n8n | Workflow automation and orchestration |
-| Google Gemini | AI model for natural-language understanding |
-| Gemini Chat Model | Powers the AI Agent |
-| PostgreSQL | Order data storage and retrieval |
-| Webhook | Receives incoming requests |
-| JSON | Data exchange and structured responses |
-| Postman | API testing |
+- Natural-language order requests handled by an AI Agent.
+- Google Gemini integration for request understanding.
+- PostgreSQL order retrieval.
+- Lookup by exact order ID.
+- Filtering by supported order status.
+- Input validation before tool execution.
+- Structured JSON responses through a webhook.
+- Modular main and sub-workflow architecture.
+- Guardrails against fabricated records and unsupported operations.
 
-## Workflow Architecture
+## Architecture
 
-The project consists of a main Business Operations Assistant workflow and an order-management sub-workflow.
+The project is organized into two n8n workflows:
 
-### Main workflow: Business Operations Assistant
-
-The main workflow receives the user's request, interprets the intent, and coordinates the appropriate business operation.
-
-Typical flow:
-
-1. A webhook receives the request.
-2. The AI Agent interprets the user's message.
-3. The configured Google Gemini Chat Model supports intent understanding.
-4. The AI Agent identifies the operation and extracts its parameters.
-5. Required inputs are validated.
-6. The assistant calls the connected order-management tool when the request is valid.
-7. The tool returns the execution result.
-8. The assistant produces a structured JSON response.
-9. The webhook returns the response to the caller.
-
-### Sub-workflow: BOA - Order Management Tool
-
-The order-management sub-workflow handles supported order operations and retrieves records from PostgreSQL.
-
-### Architecture diagram
+1. **Business Operations Assistant** — receives the webhook request, interprets the user's message, validates the request, and coordinates the operation.
+2. **BOA - Order Management Tool** — executes the supported order operation and retrieves matching records from PostgreSQL.
 
 ```text
-                 USER REQUEST
-                       |
-                       v
-                    WEBHOOK
-                       |
-                       v
-                    AI AGENT
-                       |
-                       v
-             GOOGLE GEMINI CHAT MODEL
-                       |
-                       v
-              INTENT IDENTIFICATION
-                       |
-                       v
-                INPUT VALIDATION
-                       |
-                       v
-          BOA ORDER MANAGEMENT TOOL
-                       |
-                       v
-             ORDER MANAGEMENT
-               SUB-WORKFLOW
-                       |
-                       v
-                  POSTGRESQL
-                       |
-                       v
-               DATABASE RESULTS
-                       |
-                       v
-                 AI RESPONSE
-                       |
-                       v
-                STRUCTURED JSON
-                       |
-                       v
-              RESPOND TO WEBHOOK
+Client / Postman
+      |
+      v
+POST Webhook
+      |
+      v
+AI Agent <---- Google Gemini Chat Model
+      |
+      v
+Intent + Parameter Validation
+      |
+      v
+BOA - Order Management Tool
+      |
+      v
+PostgreSQL
+      |
+      v
+Tool Result
+      |
+      v
+Structured JSON Response
+      |
+      v
+Respond to Webhook
 ```
+
+### Workflow Exports
+
+| Workflow | File |
+|---|---|
+| Business Operations Assistant | [business-operations-assistant.json](workflows/business-operations-assistant.json) |
+| BOA - Order Management Tool | [boa-order-management-tool.json](workflows/boa-order-management-tool.json) |
 
 ## Supported Operations
 
-The current implementation focuses on order management.
-
-### 1. List pending orders
-
-Retrieves orders with a `PENDING` status.
-
-Example user request:
-
-```text
-Show all pending orders.
-```
-
-Tool parameters:
-
-```json
-{
-  "operation": "list_pending",
-  "order_id": "",
-  "status": ""
-}
-```
-
-### 2. Get an order by ID
-
-Retrieves a specific order using the exact order ID supplied by the user.
-
-Example user request:
-
-```text
-Retrieve order SAMPLE-BOA-001.
-```
-
-Tool parameters:
-
-```json
-{
-  "operation": "get_by_id",
-  "order_id": "SAMPLE-BOA-001",
-  "status": ""
-}
-```
-
-If the order ID is missing, the assistant must request clarification rather than calling the tool.
-
-### 3. List orders by status
-
-Retrieves orders matching a validated status.
-
-Example user request:
-
-```text
-Show all completed orders.
-```
-
-Tool parameters:
-
-```json
-{
-  "operation": "list_by_status",
-  "order_id": "",
-  "status": "COMPLETED"
-}
-```
+| Operation | Description | Example |
+|---|---|---|
+| `list_pending` | Retrieve pending orders | “Show all pending orders.” |
+| `get_by_id` | Retrieve one order by exact ID | “Retrieve order SAMPLE-BOA-001.” |
+| `list_by_status` | Retrieve orders with a supported status | “Show completed orders.” |
 
 Supported statuses:
 
@@ -182,25 +92,44 @@ Supported statuses:
 - `COMPLETED`
 - `CANCELLED`
 
-The requested status is converted to uppercase and validated before tool execution. Unsupported statuses, such as `REFUNDED`, must be rejected without calling the order-management tool.
+Unsupported statuses (for example, `REFUNDED`) should be rejected before the order-management tool is called. If an order ID is missing, the assistant should ask for clarification rather than execute a lookup.
 
-## Parameter Configuration
+## Technology Stack
 
-The assistant uses the following parameter structures when calling the order-management tool:
+| Technology | Role |
+|---|---|
+| n8n | Workflow automation and orchestration |
+| Google Gemini | Natural-language understanding |
+| PostgreSQL | Order data storage and retrieval |
+| Webhook | HTTP entry point for requests |
+| JSON | Request and response format |
+| Postman | API testing |
 
-| Operation | `order_id` | `status` |
-|---|---|---|
-| `list_pending` | `""` | `""` |
-| `get_by_id` | Exact order ID from the user | `""` |
-| `list_by_status` | `""` | Validated uppercase status |
+## Example API Request
 
-**Important:** Unused parameters are passed as empty strings (`""`), not `null`. Required parameters must be present and valid before the tool is called.
+**Method:** `POST`
 
-## JSON Response Format
+**Header:** `Content-Type: application/json`
 
-The assistant returns a structured JSON response.
+**Body:**
 
-Example:
+```json
+{
+  "message": "Show all pending orders."
+}
+```
+
+For local testing, the configured n8n test endpoint may look like:
+
+```text
+http://localhost:5678/webhook-test/business-operations-assistant
+```
+
+Use the exact URL shown by your own n8n Webhook node. The production webhook requires the workflow to be active.
+
+## Example Response Structure
+
+The workflow returns structured JSON. The following is an illustrative response shape; actual order data comes from the connected workflow and database.
 
 ```json
 {
@@ -217,185 +146,100 @@ Example:
 }
 ```
 
-| Field | Description |
+The assistant must not claim an operation succeeded unless the connected tool returns a successful result. When no records match, it should report that no matching records were found.
+
+## Testing
+
+The following functional scenarios were reported as tested during development:
+
+| Scenario | Expected behavior |
 |---|---|
-| `intent` | Identifies the detected operation. |
-| `understood_request` | Summarizes the interpreted request. |
-| `parameters` | Contains the extracted operation parameters. |
-| `requires_action` | Indicates whether an operation is still pending. |
-| `requires_clarification` | Indicates whether required information is missing, ambiguous, or invalid. |
-| `response` | Contains the actual result or an appropriate explanation. |
+| List pending orders | Returns pending records |
+| Retrieve an existing order | Returns the matching record |
+| Retrieve a nonexistent order | Reports no matching record |
+| List processing orders | Returns processing records |
+| List cancelled orders | Returns cancelled records |
+| Missing order ID | Requests clarification |
+| List completed orders | Returns completed records |
+| Unsupported status | Rejects the status |
 
-The assistant must not claim that an operation succeeded unless the connected tool returns a successful result. If no matching records are returned, it must report that no matching records were found.
+**Verification note:** Review the n8n execution history for the unsupported-status case to confirm that the order-management and PostgreSQL nodes were not executed. Re-run the full end-to-end tests after importing the workflow into another environment.
 
-## Setup and Configuration
+## Setup
 
 ### Prerequisites
 
-Before setting up the project, prepare:
-
 - A working n8n instance.
-- A Google AI Studio account and API key.
-- A PostgreSQL database containing the required order data.
-- Postman or another HTTP client for testing.
+- A Google AI Studio API key.
+- A PostgreSQL database with the expected order table and columns.
+- Postman or another HTTP client.
 
 ### 1. Clone the repository
 
-Replace the placeholder with the actual repository URL:
-
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd YOUR_PROJECT_DIRECTORY
+git clone https://github.com/belioautomation/AI-Powered-Business-Operations-Assistant.git
+cd AI-Powered-Business-Operations-Assistant
 ```
 
-### 2. Import the n8n workflows
-
-If workflow export files are included in the repository:
+### 2. Import the workflows
 
 1. Open your n8n instance.
-2. Import the main Business Operations Assistant workflow.
-3. Import the BOA Order Management Tool sub-workflow.
-4. Review the workflow connections and node configurations.
-5. Confirm that the main workflow calls the correct sub-workflow.
+2. Import `workflows/business-operations-assistant.json`.
+3. Import `workflows/boa-order-management-tool.json`.
+4. Review the workflow connections and confirm that the main workflow references the correct sub-workflow.
+5. Check node settings and credentials before executing.
 
 ### 3. Configure Google Gemini
 
-1. Visit [Google AI Studio](https://aistudio.google.com/).
-2. Generate a Google Gemini API key.
-3. Open your n8n instance.
-4. Locate the Google Gemini Chat Model node.
-5. Configure your Google Gemini credentials.
-6. Select the Gemini model configured for the project.
-7. Confirm that the AI Agent is connected to the chat model.
-8. Review the system message and order-management tool configuration.
-
-Do not place API keys directly in workflow exports or commit them to GitHub.
+1. Create an API key in [Google AI Studio](https://aistudio.google.com/).
+2. Add the appropriate Google Gemini credentials in n8n.
+3. Select the model configured for your environment.
+4. Confirm that the Gemini Chat Model is connected to the AI Agent.
 
 ### 4. Configure PostgreSQL
 
-1. Create or select the PostgreSQL database.
-2. Ensure the required order table and columns exist.
-3. Configure PostgreSQL credentials in n8n.
-4. Review the SQL queries used by the order-management sub-workflow.
-5. Test the database connection and confirm that the expected records can be retrieved.
+1. Configure PostgreSQL credentials in n8n.
+2. Confirm that the database and order table exist.
+3. Ensure the table schema matches the SQL queries in the sub-workflow.
+4. Test the database connection.
 
-The exact table structure and SQL queries must match the database schema used by your workflow.
+### 5. Test the webhook
 
-### 5. Configure the webhook
+Send a `POST` request with a JSON body containing a `message` field. Use the test URL while testing and the production URL only after activating the workflow.
 
-For local testing, use the webhook test URL configured in your n8n workflow. For example:
+## Current Scope
 
-```text
-http://localhost:5678/webhook-test/business-operations-assistant
-```
+The implemented module is **Order Management**.
 
-The path above is an example and must match your actual webhook configuration.
-
-Activate the workflow before using its production webhook URL.
-
-## Testing with Postman
-
-Use Postman to send requests to the configured webhook.
-
-**HTTP method:**
-
-```text
-POST
-```
-
-**Header:**
-
-```text
-Content-Type: application/json
-```
-
-**Example request body:**
-
-```json
-{
-  "message": "Show all pending orders."
-}
-```
-
-### Functional test checklist
-
-| Test | Request or scenario | Expected behavior |
-|---|---|---|
-| List pending orders | Show all pending orders. | Returns pending records. |
-| Get existing order | Provide an existing order ID. | Returns the matching order. |
-| Get nonexistent order | Provide an unknown order ID. | Reports no matching order. |
-| List processing orders | Show processing orders. | Returns processing records. |
-| List cancelled orders | Show cancelled orders. | Returns cancelled records. |
-| Missing order ID | Ask for an order without providing its ID. | Requests clarification; does not call the tool. |
-| List completed orders | Show completed orders. | Returns completed records. |
-| Unsupported status | Show refunded orders. | Rejects the status before tool execution. |
-
-### Testing progress
-
-The following functional test cases have been reported as successful during development:
-
-- Listing pending orders.
-- Retrieving an existing order by ID.
-- Handling a nonexistent order ID.
-- Listing processing orders.
-- Listing cancelled orders.
-- Handling a missing order ID.
-- Listing completed orders.
-- Rejecting an unsupported `REFUNDED` status.
-
-The unsupported-status test should also be checked in n8n execution history to confirm that the order-management tool and PostgreSQL nodes were not executed.
-
-Complete the final end-to-end and error-handling checks before considering the project fully finalized.
-
-## Current Limitations
-
-The current implementation focuses on order management.
-
-| Business module | Availability |
+| Module | Status |
 |---|---|
 | Order Management | Implemented |
-| Customer Management | Not yet connected |
-| Email Management | Not yet connected |
-| Business Reporting | Not yet connected |
+| Customer Management | Not connected |
+| Email Management | Not connected |
+| Business Reporting | Not connected |
 
-The assistant must not claim to perform operations for modules that are not connected to their required tools.
+The assistant should only claim capabilities that are connected and available in the workflow.
+
+## Security
+
+- Never commit API keys, passwords, or database credentials.
+- Use n8n credentials for external services.
+- Review workflow exports before publishing them.
+- Restrict access to production webhook endpoints.
+- Apply least-privilege permissions to the PostgreSQL user.
+- Avoid exposing real customer information in public screenshots, demo recordings, or logs.
 
 ## Future Improvements
 
-Potential improvements include:
-
-- Customer record search and retrieval.
-- Automated email notifications and responses.
-- Business activity summaries and reporting.
-- Additional order-management operations.
-- More comprehensive error handling.
-- Conversation context and follow-up request handling.
+- Customer record management.
+- Email notifications and automation.
+- Business reporting and summaries.
+- Additional order operations.
 - Authentication and role-based access control.
-- Production deployment, monitoring, and logging.
+- Improved monitoring, logging, and production deployment.
 
-## Security Considerations
+## Project Goal
 
-- Never commit API keys, passwords, or database credentials.
-- Use n8n credentials or environment variables for secrets.
-- Restrict access to production webhook endpoints.
-- Apply appropriate PostgreSQL permissions.
-- Validate incoming requests before database operations.
-- Avoid exposing sensitive customer information in logs or public repositories.
-- Review exported workflow files before publishing them.
+This project demonstrates how an AI Agent can connect natural-language requests to practical business workflows using automation, APIs, and a relational database.
 
-## Project Purpose
-
-This project demonstrates the practical integration of AI agents with workflow automation and relational databases.
-
-It explores:
-
-- AI-powered workflow automation.
-- Google Gemini integration.
-- Natural-language intent recognition.
-- API and tool integration.
-- PostgreSQL data retrieval.
-- Input validation.
-- Structured JSON responses.
-- Modular workflow architecture.
-
-**Developed for educational and portfolio purposes.**
+**Built as an educational and professional portfolio project.**
