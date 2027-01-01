@@ -62,7 +62,7 @@
     },
     {
       "parameters": {
-        "description": "Use this tool to retrieve order records from the BOA PostgreSQL database.\n\nAvailable operations:\n1. `list_pending` — Retrieve all pending orders. No order_id or status required.\n2. `get_by_id` — Retrieve a specific order. Requires order_id (example: BOA-001).\n3. `list_by_status` — Retrieve orders by status. Requires status (PENDING, COMPLETED, or CANCELLED).\n\nChoose the appropriate operation based on the user's request. Only provide the parameters required for that operation. Never invent an order ID or order status.",
+        "description": "Use this tool to retrieve order records from the BOA PostgreSQL database.\n\nAvailable operations:\n1. `list_pending` — Retrieve all pending orders. No order_id or status required.\n2. `get_by_id` — Retrieve a specific order. Requires order_id (example: BOA-001).\n3. `list_by_status` — Retrieve orders by status. Requires status (PENDING, PROCESSING, COMPLETED, or CANCELLED).\n\nChoose the appropriate operation based on the user's request. Pass all three input fields; use an empty string for parameters not required by the selected operation. Never invent an order ID or order status.",
         "workflowId": {
           "__rl": true,
           "value": "OrpaefssYUAXyNXJ",
@@ -75,7 +75,7 @@
           "value": {
             "operation": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('operation', `Select the operation to perform:\n- list_pending: Retrieve all pending orders.\n- get_by_id: Retrieve an order using its order ID.\n- list_by_status: Retrieve orders filtered by status.`, 'string') }}",
             "order_id": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('order_id', `The unique order ID to retrieve. Required only when operation is get_by_id. Example: BOA-001.`, 'string') }}",
-            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', `The order status to filter by. Required only when operation is list_by_status. Allowed values: PENDING, COMPLETED, CANCELLED.`, 'string') }}"
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', `The order status to filter by. Required only when operation is list_by_status. Allowed values: PENDING, PROCESSING, COMPLETED, CANCELLED.`, 'string') }}"
           },
           "matchingColumns": [],
           "schema": [
