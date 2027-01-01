@@ -144,7 +144,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT\n    order_id,\n    customer_name,\n    customer_email,\n    total_amount,\n    status,\n    created_at\nFROM boa_orders\nWHERE order_id = '{{ $json.order_id }}'\nLIMIT 1;",
+        "query": "SELECT\n    order_id,\n    customer_name,\n    customer_email,\n    total_amount,\n    status,\n    created_at\nFROM boa_orders\nWHERE order_id = $1\nLIMIT 1;",
         "options": {
           "queryReplacement": "={{ [$json.order_id] }}"
         }
@@ -168,7 +168,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT\n    order_id,\n    customer_name,\n    customer_email,\n    total_amount,\n    status,\n    created_at\nFROM boa_orders\nWHERE UPPER(status) = UPPER('{{ $json.status }}')\nORDER BY created_at DESC;",
+        "query": "SELECT\n    order_id,\n    customer_name,\n    customer_email,\n    total_amount,\n    status,\n    created_at\nFROM boa_orders\nWHERE UPPER(status) = UPPER($1)\nORDER BY created_at DESC;",
         "options": {
           "queryReplacement": "={{ [$json.status] }}"
         }
