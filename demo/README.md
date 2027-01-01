@@ -1,6 +1,6 @@
 # Project Demonstration
 
-# See an AI Agent turn a plain-English order request into a database result
+## See an AI Agent turn a plain-English order request into a database result
 
 This 2-minute, 34-second walkthrough presents the **AI-Powered Business Operations Assistant** — an n8n workflow that uses Google Gemini to interpret an order request, routes it through a dedicated sub-workflow, retrieves data from PostgreSQL, and returns a response through a webhook.
 
