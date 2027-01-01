@@ -1,49 +1,52 @@
 # Project Demonstration
 
-This folder contains the recorded walkthrough of the **AI-Powered Business Operations Assistant**, an n8n project that uses Google Gemini and PostgreSQL to process natural-language order requests.
+# See an AI Agent turn a plain-English order request into a database result
 
-## Watch the Demonstration
+This 2-minute, 34-second walkthrough presents the **AI-Powered Business Operations Assistant** — an n8n workflow that uses Google Gemini to interpret an order request, routes it through a dedicated sub-workflow, retrieves data from PostgreSQL, and returns a response through a webhook.
 
-**[▶ Watch the project demo (MP4)](business-operations-assistant-demo.mp4)**
+<p align="center">
+  <a href="business-operations-assistant-demo.mp4"><strong>▶ WATCH THE PROJECT DEMO</strong></a>
+</p>
 
-| Video detail | Information |
+| Demo detail | |
 |---|---|
-| Duration | Approximately 2 minutes 34 seconds |
-| Resolution | 1280 × 720 (HD) |
-| Format | MP4 (H.264 video / AAC audio) |
-| Demonstration | n8n workflow architecture and a Postman webhook request |
+| **Runtime** | Approximately 2 minutes 34 seconds |
+| **Resolution** | 1280 × 720 (HD) |
+| **Format** | MP4 (H.264 video / AAC audio) |
+| **What is demonstrated** | n8n workflows, PostgreSQL query/results, and a Postman webhook request |
+| **End-to-end API example** | Pending-orders request returning HTTP 200 OK |
 
-## What the Video Shows
+## What you'll see
 
-The recording is a guided, on-screen walkthrough of the project. It includes the presenter on camera while the n8n workflows and API test are demonstrated.
+The recording includes the presenter on camera and a guided walkthrough of the implementation.
 
-### 1. Main workflow overview
+### 1. Main workflow — request orchestration
 
-The video introduces the **Business Operations Assistant** workflow in n8n and shows its main components:
+The **Business Operations Assistant** workflow in n8n is introduced, including its key components:
 
-- **Webhook** — receives the incoming HTTP request.
-- **Order Management Agent** — interprets the natural-language message and coordinates the request.
-- **Google Gemini Chat Model** — provides the language-model connection for the agent.
-- **BOA - Order Management Tool** — connects the agent to the order-management sub-workflow.
-- **Respond to Webhook** — returns the result to the API caller.
+- **Webhook** receives the incoming HTTP request.
+- **Order Management Agent** interprets the natural-language message and coordinates the operation.
+- **Google Gemini Chat Model** provides the language-model connection.
+- **BOA - Order Management Tool** connects the agent to the order-management sub-workflow.
+- **Respond to Webhook** returns the result to the API caller.
 
-### 2. Order-management sub-workflow
+### 2. Order-management sub-workflow — operation routing
 
-The recording then shows the **BOA - Order Management Tool** workflow. It starts with the **When Executed by Another Workflow** trigger and uses a **Switch** node to route the requested operation to the appropriate PostgreSQL query:
+The **BOA - Order Management Tool** workflow starts with the **When Executed by Another Workflow** trigger. A Switch node routes the requested operation to its corresponding PostgreSQL query.
 
 | Route | Purpose |
 |---|---|
-| Get Pending Orders | Retrieves orders with PENDING status. |
-| Get Order by ID | Retrieves an order using its ID. |
-| List by status | Retrieves orders matching the supplied status. |
+| **Get Pending Orders** | Retrieves orders with PENDING status. |
+| **Get Order by ID** | Retrieves an order using its ID. |
+| **List by status** | Retrieves orders matching the supplied status. |
 
-The video also opens a database query node and shows returned order records, illustrating how the sub-workflow obtains data from PostgreSQL.
+The video also opens a database query node and displays returned order records.
 
-### 3. End-to-end Postman demonstration
+### 3. Postman — end-to-end API request
 
-The final API demonstration sends this request to the main workflow:
+The final API test sends the following request to the main workflow.
 
-**HTTP method:** POST
+**HTTP method:** `POST`
 
 **Request body:**
 
@@ -53,9 +56,9 @@ The final API demonstration sends this request to the main workflow:
 }
 ```
 
-Postman displays a **200 OK** response. The response contains the assistant result and pending-order information returned through the workflow.
+**Observed result:** Postman displays **200 OK** with the assistant result and pending-order information returned through the workflow.
 
-This demonstrates the request path:
+### Request path
 
 ```text
 Postman
@@ -65,9 +68,8 @@ Postman
 n8n Webhook
    |
    v
-Order Management Agent
+Order Management Agent <---- Google Gemini
    |
-   | Google Gemini
    v
 BOA - Order Management Tool
    |
@@ -81,33 +83,49 @@ Respond to Webhook
 Postman: 200 OK + response data
 ```
 
-## Demonstration Scope
+## Screenshots
 
-The video shows the workflow architecture, the order-management routing structure, a database query/result view, and a successful end-to-end request for pending orders.
+### Main workflow
 
-The recording should not be interpreted as a complete live demonstration of every supported operation or every validation/error scenario. The other routes are visible in the sub-workflow, but the Postman request shown in the recording is the pending-orders request.
+![Business Operations Assistant main workflow](../screenshots/main-workflow.png)
 
-## Project Files
+### Order-management sub-workflow
 
-The related implementation files are available in the repository:
+![BOA Order Management Tool workflow](../screenshots/order-management-workflow.png)
 
-- [Main workflow export](../workflows/business-operations-assistant.json)
-- [Order-management sub-workflow export](../workflows/boa-order-management-tool.json)
-- [Project architecture diagram](../docs/architecture.png)
-- [Workflow overview diagram](../docs/workflow-overview.png)
+For the system-level view, see the [architecture diagram](../docs/architecture.png) and [workflow overview](../docs/workflow-overview.png).
+
+## Demonstration scope
+
+**What the recording demonstrates:** the main workflow structure, the order-management routing structure, a PostgreSQL query and result view, and one successful end-to-end pending-orders request.
+
+**What the recording does not demonstrate:** a live Postman run for every supported operation, every validation/error case, production deployment, or production data access. The other operation routes are visible in the sub-workflow, but the API request shown in the video is specifically the pending-orders request.
+
+This distinction is intentional: the documentation describes the implemented scope without presenting unrecorded scenarios as part of the video.
+
+## Related project files
+
 - [Main project README](../README.md)
+- [Main n8n workflow export](../workflows/business-operations-assistant.json)
+- [Order-management sub-workflow export](../workflows/boa-order-management-tool.json)
+- [System architecture diagram](../docs/architecture.png)
+- [Workflow overview diagram](../docs/workflow-overview.png)
 
-## Notes
+## Before running the workflows
 
-- The video is a demonstration of the portfolio project in its recorded development environment.
-- The workflow exports require environment-specific credential configuration before they can run in another n8n instance.
-- Do not use the example request as evidence of production deployment or production data access.
-- API credentials, database passwords, and other secrets should never be committed to this repository.
+The exported workflows require environment-specific setup before they can run in another n8n instance:
+
+- Configure Google Gemini credentials.
+- Configure PostgreSQL credentials and a compatible order table.
+- Verify the main workflow references the imported sub-workflow.
+- Use the webhook URL generated by your own n8n instance.
+
+No API keys, passwords, or database credentials are included in this repository. Keep secrets in n8n credential management and never publish private customer information.
 
 ---
 
 **Project:** AI-Powered Business Operations Assistant  
-**Workflow platform:** n8n  
+**Automation platform:** n8n  
 **AI model integration:** Google Gemini  
 **Database:** PostgreSQL  
 **API testing:** Postman
