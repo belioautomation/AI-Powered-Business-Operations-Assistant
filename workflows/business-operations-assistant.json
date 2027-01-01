@@ -21,7 +21,7 @@
     {
       "parameters": {
         "respondWith": "text",
-        "responseBody": "=={{ JSON.stringify({ success: true, data: $json.output }) }}",
+        "responseBody": "={{ JSON.stringify({ success: true, data: $json.output }) }}",
         "options": {
           "responseCode": 200,
           "responseHeaders": {
@@ -126,7 +126,7 @@
     {
       "parameters": {
         "sessionIdType": "customKey",
-        "sessionKey": "={{ $workflow.id }}"
+        "sessionKey": "={{ $json.body.sessionId || $execution.id }}"
       },
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.4,
