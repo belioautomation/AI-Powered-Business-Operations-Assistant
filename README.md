@@ -259,6 +259,7 @@ Potential next enhancements include authentication and role-based access, additi
 - Review workflow exports before sharing them publicly.
 - Restrict access to production webhook endpoints.
 - Use least-privilege permissions for the PostgreSQL account.
+- Use parameterized PostgreSQL queries for user-supplied order IDs and status filters.
 - Keep private customer information out of screenshots, recordings, logs, and sample responses.
 
 ## About
