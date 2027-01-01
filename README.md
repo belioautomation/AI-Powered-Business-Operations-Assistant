@@ -241,6 +241,7 @@ AI-Powered-Business-Operations-Assistant/
 ├── workflows/
 │   ├── business-operations-assistant.json
 │   └── boa-order-management-tool.json
+├── LICENSE
 └── README.md
 ```
 
@@ -262,8 +263,14 @@ Potential next enhancements include authentication and role-based access, additi
 - Use parameterized PostgreSQL queries for user-supplied order IDs and status filters.
 - Keep private customer information out of screenshots, recordings, logs, and sample responses.
 
-## About
+## Author
+
+**Belio Cajes Sinangote**
 
 Built as a practical portfolio project demonstrating AI Agent integration, modular workflow automation, API communication, and relational database operations.
+
+## License
+
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for the complete license text.
 
 **Built with n8n · Google Gemini · PostgreSQL**
