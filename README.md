@@ -124,7 +124,7 @@ The sub-workflow routes supported order operations to their PostgreSQL query pat
 
 ## API example
 
-The main workflow exposes an HTTP webhook that accepts a JSON request. An optional `sessionId` keeps follow-up requests in the same conversation. If it is omitted, the workflow uses the current execution ID so unrelated requests do not share one memory session.
+The main workflow exposes an HTTP webhook that accepts a JSON request. An optional `sessionId` keeps follow-up requests in the same conversation. Use a unique, stable value for each user conversation; never reuse one across unrelated users. If it is omitted, the workflow uses the current execution ID, so each request is isolated and conversation context is not carried across requests.
 
 **Method:** `POST`
 
