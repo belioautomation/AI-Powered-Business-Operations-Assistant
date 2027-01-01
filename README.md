@@ -265,7 +265,7 @@ Potential next enhancements include authentication and role-based access, additi
 
 ## Author
 
-**Belio Cajes Sinangote**
+**Belio Sinangote**
 
 Built as a practical portfolio project demonstrating AI Agent integration, modular workflow automation, API communication, and relational database operations.
 
